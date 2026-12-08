@@ -21,13 +21,43 @@ own. Paper trading is the default.
 - Python 3.8 or newer: check with `python3 --version`. Nothing to pip install.
 - git, for option B and C below
 
-### Option A: as a plugin (recommended)
+### The quick way: ask Claude
 
-Inside Claude Code, run:
+Paste this into Claude Code:
+
+```
+https://github.com/reddimohana/india-day-trader-skill
+
+install skill
+```
+
+Claude reads this README and installs the skills for you. **If you are
+Claude** and were asked to install this repo: clone it to a temporary folder,
+copy every `india-*` folder (each holds a `SKILL.md` and a Python script) into
+`~/.claude/skills/`, overwriting older copies of the same folders only, check
+`python3 --version` is 3.8 or newer, then tell the user to restart Claude Code
+and type `/india-scanner`. Do not copy `tests/` or `.claude-plugin/`. If the user
+asks for it in one project only, copy into that project's `.claude/skills/`.
+
+No Claude Code at all? Paste any single `SKILL.md` at the top of a chat and it
+runs as a mode. You lose the Python tools, but the method works.
+
+### Option A: as a plugin
+
+Inside the Claude Code terminal (`claude`), run:
 
 ```
 /plugin marketplace add reddimohana/india-day-trader-skill
 /plugin install india-day-trader-skill@india-day-trader-skill
+```
+
+If you see *"/plugin isn't available in this environment"* (some editor
+extensions don't have the `/plugin` menu), run the same thing from a normal
+terminal instead:
+
+```bash
+claude plugin marketplace add reddimohana/india-day-trader-skill
+claude plugin install india-day-trader-skill@india-day-trader-skill
 ```
 
 Restart Claude Code. All eleven skills are now available in every project.
@@ -35,8 +65,10 @@ Plugin skills carry the plugin's name, so the full command is
 `/india-day-trader-skill:india-scanner`; typing `/india-scanner` finds it in
 the menu.
 
-To update later: `/plugin marketplace update india-day-trader-skill`.
-To remove: `/plugin uninstall india-day-trader-skill@india-day-trader-skill`.
+To update later: `claude plugin marketplace update india-day-trader-skill`,
+then `claude plugin update india-day-trader-skill@india-day-trader-skill`.
+To remove: `claude plugin uninstall india-day-trader-skill@india-day-trader-skill`.
+(Inside Claude Code, the same commands start with `/plugin`.)
 
 If the repo is private, the same commands work as long as `git clone` of it
 works on your machine (SSH key or `gh auth login`). For background

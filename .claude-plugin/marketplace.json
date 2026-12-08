@@ -1,9 +1,11 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "india-day-trader-skill",
-  "description": "The Day Trader skill pack, ported to NSE and BSE",
   "owner": {
     "name": "india-day-trader-skill contributors"
+  },
+  "metadata": {
+    "description": "The Day Trader skill pack, ported to NSE"
   },
   "plugins": [
     {
