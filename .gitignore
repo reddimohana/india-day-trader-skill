@@ -1,0 +1,6 @@
+# runtime output the skills write in your project, never part of the repo
+trader-in/
+__pycache__/
+*.pyc
+.DS_Store
+.env
