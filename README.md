@@ -13,29 +13,115 @@ public data: Yahoo Finance charts (`.NS` / `.BO`), NSE's archive files, NSE's
 corporate filings and Google News. Nothing in this pack places an order on its
 own. Paper trading is the default.
 
-## Install
+## Install on your machine
 
-As a plugin, in Claude Code:
+### What you need
+
+- [Claude Code](https://docs.claude.com/en/docs/claude-code) (terminal, VS Code or desktop app)
+- Python 3.8 or newer: check with `python3 --version`. Nothing to pip install.
+- git, for option B and C below
+
+### Option A: as a plugin (recommended)
+
+Inside Claude Code, run:
 
 ```
 /plugin marketplace add reddimohana/india-day-trader-skill
 /plugin install india-day-trader-skill@india-day-trader-skill
 ```
 
-`/plugin marketplace update india-day-trader-skill` pulls later changes.
+Restart Claude Code. All eleven skills are now available in every project.
+Plugin skills carry the plugin's name, so the full command is
+`/india-day-trader-skill:india-scanner`; typing `/india-scanner` finds it in
+the menu.
 
-Or copy the folders into your skills:
+To update later: `/plugin marketplace update india-day-trader-skill`.
+To remove: `/plugin uninstall india-day-trader-skill@india-day-trader-skill`.
+
+If the repo is private, the same commands work as long as `git clone` of it
+works on your machine (SSH key or `gh auth login`). For background
+auto-updates of a private repo, set `GITHUB_TOKEN` in your shell.
+
+### Option B: as personal skills (every project)
 
 ```bash
 git clone https://github.com/reddimohana/india-day-trader-skill.git
+mkdir -p ~/.claude/skills
 cp -r india-day-trader-skill/india-* ~/.claude/skills/
 ```
 
-Or project-local: copy them into your repo's `.claude/skills/`.
+Restart Claude Code. The commands are `/india-scanner`, `/india-news` and so on.
+To update: `git pull` in the clone and copy the folders again.
 
-Python 3.8 or newer. Nothing to pip install.
+### Option C: in one project only
 
-### Zerodha Kite (optional, recommended)
+Copy the folders into that project's `.claude/skills/`:
+
+```bash
+mkdir -p .claude/skills
+cp -r /path/to/india-day-trader-skill/india-* .claude/skills/
+```
+
+### Check it works
+
+Open Claude Code in any folder and type `/india` to see the skills in the
+menu, or ask: *"What India trading skills do you have?"*
+
+## First-time setup
+
+The skills keep everything in a `trader-in/` folder inside the folder where you
+run Claude Code. Make a folder just for trading:
+
+```bash
+mkdir -p ~/trading && cd ~/trading && claude
+```
+
+1. **Download NSE's stock list** (once a week is plenty). Ask *"Download the
+   NSE stock list"*, or run `/india-scanner` and it does this first. Say
+   *"only the NIFTY 50"* for a short list.
+2. **Set your limits.** The first time you size a trade, `/india-budget` copies
+   `config.example.json` into `trader-in/config.json` and asks you, in plain
+   words, for each value: your budget, max loss per trade, max loss per day,
+   trades per day, entry hours. Defaults: ₹50,000 budget, ₹500 per trade,
+   ₹1,500 per day, 3 trades a day, no entries before 09:30 or after 14:45,
+   paper trading on.
+3. **Optional: connect Zerodha Kite** (below) for live prices and the day's
+   circuit limits. Everything works on free data without it.
+
+## How to use it
+
+Talk to Claude in plain words, or use the slash commands. Some examples:
+
+| You say | Skill |
+| --- | --- |
+| *"Scan the NIFTY 50 for opening-range breakouts"* | `/india-scanner` |
+| *"Any setups for tomorrow from today's closes?"* | `/india-scanner` (daily) |
+| *"What's the news on RELIANCE and HDFCBANK this week?"* | `/india-news` |
+| *"Has RELIANCE broken out of its opening range yet?"* | `/india-entry` |
+| *"Plan a stop and target for RELIANCE at 1,327, 1% stop, 2R target"* | `/india-exit` |
+| *"Replay this plan, what are the odds?"* | `/india-timemachine` |
+| *"How many shares can I buy with ₹1,00,000?"* | `/india-budget` |
+| *"Check my order against my limits"* | `/india-risk` |
+| *"Place it"* (shows the ticket, waits for your yes) | `/india-broker` |
+| *"Alert me at the stop, the target and flat-by"* | `/india-alerts` |
+| *"Show HDFCBANK's last 4 quarters"* | `/india-analyst` |
+| *"Any promoter buying in RELIANCE? Bulk deals by Kacholia?"* | `/india-insiders` |
+
+A typical trading day:
+
+```
+before 09:15   /india-scanner (daily setups) + /india-news on your watchlist
+09:30-10:30    /india-scanner orb -> /india-entry on the best chart
+on a trigger   /india-exit -> /india-timemachine -> /india-budget -> /india-risk -> /india-broker
+while open     /india-alerts watches the stop, the target and the flat-by time
+evening        /india-analyst and /india-insiders on what you hold or watch
+```
+
+Start on paper (`"paper": true`, the default). Switch to live only in
+`trader-in/config.json`, after Kite is connected and you've watched a few
+paper trades go the way you expected.
+
+## Connect Zerodha Kite (optional, recommended)
 
 The skills work on free data alone. Connect Zerodha's official Kite MCP
 server and they prefer your broker's own data for the trade itself: live
@@ -81,7 +167,7 @@ allow".
 | `/india-analyst` | Results Analyst | Reads quarterly results straight from the XBRL files filed with NSE and sums up what changed. |
 | `/india-insiders` | Insider Tracker | SEBI PIT trades by promoters and directors, and NSE bulk and block deals by big investors (Kacholia, Kedia, funds). |
 
-## How to use it
+## How the skills fit together
 
 Everything lands in a `trader-in/` folder in your project, and each skill
 reads what the last one wrote:
@@ -123,12 +209,15 @@ An example on real data: RELIANCE, Monday October 19 2026. An example on Yahoo's
    12:00 bar fell to 1,214.10: the stop rang at the 12:05 check. A loss of
    about ₹414, exactly the planned one.
 
-## The tools
+## Running the tools without Claude
 
-All standard-library Python.
+Each skill is a standard-library Python script; Claude runs these for you, but
+you can run them yourself. Run them from your trading folder (they read and
+write `./trader-in/`), with the path to your clone:
 
 ```bash
 python3 india-scanner/scan.py universe --index nifty50               # or nifty500, or all NSE EQ
+python3 india-scanner/scan.py daily --symbols RELIANCE,TCS,INFY      # setups from daily closes
 python3 india-scanner/scan.py orb --at 10:15                         # opening-range breakouts so far
 python3 india-news/news.py --symbols RELIANCE HDFCBANK --hours 12    # announcements + headlines
 python3 india-entry/entry.py check RELIANCE                          # waiting / triggered / expired
