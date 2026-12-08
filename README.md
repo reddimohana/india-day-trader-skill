@@ -15,15 +15,23 @@ own. Paper trading is the default.
 
 ## Install
 
-Copy the folders into your skills:
+As a plugin, in Claude Code:
+
+```
+/plugin marketplace add reddimohana/india-day-trader-skill
+/plugin install india-day-trader-skill@india-day-trader-skill
+```
+
+`/plugin marketplace update india-day-trader-skill` pulls later changes.
+
+Or copy the folders into your skills:
 
 ```bash
+git clone https://github.com/reddimohana/india-day-trader-skill.git
 cp -r india-day-trader-skill/india-* ~/.claude/skills/
 ```
 
-Or project-local: copy them into your repo's `.claude/skills/`. Or as a plugin
-from a local clone: `/plugin marketplace add ./india-day-trader-skill`, then
-`/plugin install india-day-trader-skill@india-day-trader-skill`.
+Or project-local: copy them into your repo's `.claude/skills/`.
 
 Python 3.8 or newer. Nothing to pip install.
 
